@@ -1,0 +1,24 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: log-archiver
+spec:
+  schedule: "*/10 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: archiver
+              image: curlimages/curl:8.6.0
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  TS=$(date +%Y%m%d-%H%M%S)
+                  mkdir -p /tmp/logs
+                  curl -s http://custom-app-service/logs > /tmp/logs/app.log
+                  tar -czf /tmp/app-logs-$TS.tar.gz /tmp/logs
+                  echo "Archive created:"
+                  ls -lah /tmp
